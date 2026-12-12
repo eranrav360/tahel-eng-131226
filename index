@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Band III A2 Flashcards</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='12' width='52' height='40' rx='6' fill='%23fffdf8' stroke='%232c4f9e' stroke-width='4'/%3E%3Cline x1='18' y1='12' x2='18' y2='52' stroke='%23e7a1a1' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f4efe4;--card:#fffdf8;--ink:#1d2742;--soft:#5d6680;--faint:#9aa1b2;
+  --rule:#d9e3f2;--margin:#e9a3a3;--line:#e2dacb;--accent:#2c4f9e;
+  --miss:#9a3326;--missbg:#f7ddd8;--got:#1f5e3a;--gotbg:#d7ecdf;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Hebrew",Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.4;cursor:default}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px calc(28px + env(safe-area-inset-bottom))}
+header h1{font-family:Georgia,"Times New Roman",serif;font-size:27px;line-height:1.15;margin:2px 0 4px;letter-spacing:-.01em}
+.sub{margin:0;color:var(--soft);font-size:14px}
+.tabs{display:flex;gap:4px;margin:14px 0 14px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:8px 12px;font-weight:600;color:var(--soft);
+  border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--ink);border-color:var(--accent)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+details.panel summary{cursor:pointer;font-weight:600;list-style:none;display:flex;gap:8px;align-items:baseline}
+details.panel summary::-webkit-details-marker{display:none}
+details.panel summary::before{content:"▸";color:var(--accent);transition:transform .15s}
+details[open].panel summary::before{transform:rotate(90deg)}
+#setsum{font-weight:400;color:var(--soft);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+.field.wide{grid-column:1/-1}
+.field label{display:block;font-size:11px;color:var(--soft);margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em}
+select,input[type=search]{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);
+  border-radius:8px;background:#fff;color:var(--ink)}
+.statusbar{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin:2px 2px 6px}
+#score b{font-weight:600}
+#score .g{color:var(--got)} #score .m{color:var(--miss)}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+
+/* the card */
+.card{perspective:1200px;height:300px;outline:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.card:focus-visible .face{box-shadow:0 0 0 3px rgba(44,79,158,.35)}
+.inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.card.flipped .inner{transform:rotateY(180deg)}
+.card.noanim .inner{transition:none}
+.face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:14px;
+  border:1px solid var(--line);background-color:var(--card);
+  background-image:linear-gradient(to right,transparent 46px,var(--margin) 46px,var(--margin) 48px,transparent 48px),
+    repeating-linear-gradient(to bottom,transparent 0,transparent 33px,var(--rule) 33px,var(--rule) 34px);
+  box-shadow:0 10px 28px -16px rgba(29,39,66,.45);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:40px 18px 36px 62px;overflow:hidden}
+.face.he{background-image:linear-gradient(to left,transparent 46px,var(--margin) 46px,var(--margin) 48px,transparent 48px),
+    repeating-linear-gradient(to bottom,transparent 0,transparent 33px,var(--rule) 33px,var(--rule) 34px);
+  padding:40px 62px 36px 18px}
+.back{transform:rotateY(180deg)}
+.facehead{position:absolute;top:10px;left:62px;right:14px;display:flex;justify-content:space-between;gap:8px;
+  font-size:12px;color:var(--soft)}
+.face.he .facehead{left:14px;right:62px;flex-direction:row-reverse}
+.flagmark{color:var(--miss);font-weight:600}
+.word{font-family:Georgia,"Times New Roman",serif;font-size:clamp(28px,8.4vw,40px);line-height:1.2;overflow-wrap:break-word;max-width:100%}
+.word[lang=he]{font-family:"Arial Hebrew","Noto Sans Hebrew","Segoe UI",Arial,sans-serif;font-weight:600;font-size:clamp(26px,7.8vw,36px)}
+.pos{margin-top:6px;color:var(--soft);font-style:italic;font-size:15px}
+.prompt{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);color:var(--soft);font-size:15px;max-width:100%}
+.hint{position:absolute;bottom:10px;left:0;right:0;font-size:12px;color:var(--faint)}
+
+.cardtools{display:flex;justify-content:center;gap:10px;margin:12px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:14px}
+.chip.on{background:var(--missbg);border-color:#e6b0a7;color:var(--miss);font-weight:600}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:12px;padding:14px 10px;font-weight:700;font-size:16px}
+.btn.miss{background:var(--missbg);color:var(--miss)}
+.btn.got{background:var(--gotbg);color:var(--got)}
+.btn.main{background:var(--accent);color:#fff}
+.btn.plain{background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:600}
+.navrow{display:flex;justify-content:space-between;margin:10px 0 16px}
+.ghost{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:600;font-size:15px}
+.center{text-align:center;padding:26px 18px}
+.center h2{font-family:Georgia,serif;margin:0 0 8px;font-size:22px}
+.center p{margin:0 0 16px;color:var(--soft)}
+.center .stack{display:grid;gap:8px;max-width:320px;margin:0 auto}
+.progress{font-size:14px}
+.progress .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px}
+.flagc{color:var(--miss)}
+.link{border:0;background:none;color:var(--soft);text-decoration:underline;padding:4px 0;font-size:13px}
+.link.armed{color:var(--miss);font-weight:600}
+.keys{margin:6px 0 0;color:var(--faint);font-size:12px}
+
+/* word list */
+.listtools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.listtools input[type=search]{grid-column:1/-1}
+.listtools label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--soft)}
+#listsum{font-size:13px;color:var(--soft);margin:4px 2px 8px}
+#wordlist{list-style:none;padding:0;margin:0}
+.wl-h{font-family:Georgia,serif;font-weight:700;font-size:17px;margin:16px 2px 6px}
+.wl{display:grid;grid-template-columns:24px 1fr 1fr 34px;gap:8px;align-items:center;background:var(--card);
+  border:1px solid var(--line);border-top:0;padding:8px 8px 8px 10px}
+.wl-h + .wl{border-top:1px solid var(--line);border-radius:10px 10px 0 0}
+.wl.last{border-radius:0 0 10px 10px}
+.wl-h + .wl.last{border-radius:10px}
+.wl .n{color:var(--faint);font-size:12px}
+.wl .en{font-weight:600;cursor:pointer;overflow-wrap:break-word}
+.wl .en small{font-weight:400;color:var(--soft);font-style:italic}
+.wl .he{direction:rtl;text-align:right;overflow-wrap:break-word}
+.wl.f{background:#fdf3f1}
+.fl{border:0;background:none;font-size:18px;color:var(--faint);padding:2px}
+.wl.f .fl{color:var(--miss)}
+.none{color:var(--soft);padding:20px;text-align:center}
+
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+  background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (min-width:520px){.card{height:320px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Band III A2 Flashcards</h1>
+  <p class="sub">Band III Lists A2 · Second semester · <span id="total"></span> words · English ⇄ עברית</p>
+  <nav class="tabs" role="tablist">
+    <button data-tab="practice" class="on" role="tab">Practice</button>
+    <button data-tab="list" role="tab">Word list</button>
+  </nav>
+</header>
+
+<main>
+<section id="tab-practice">
+  <details class="panel" id="settings">
+    <summary>Settings <span id="setsum"></span></summary>
+    <div class="grid">
+      <div class="field wide"><label for="f-list">List</label><select id="f-list"></select></div>
+      <div class="field"><label for="f-dir">Show first</label>
+        <select id="f-dir"><option value="en">English</option><option value="he">עברית</option><option value="mix">Mixed</option></select></div>
+      <div class="field"><label for="f-pool">Words</label>
+        <select id="f-pool"><option value="all">All words</option><option value="new">Not seen yet</option><option value="flag">Need practice</option></select></div>
+      <div class="field"><label for="f-order">Order</label>
+        <select id="f-order"><option value="shuffle">Shuffled</option><option value="doc">List order</option></select></div>
+    </div>
+  </details>
+
+  <div class="statusbar"><span id="counter"></span><span id="score"></span></div>
+  <div class="bar"><i id="barfill"></i></div>
+
+  <div id="practice">
+    <div class="card" id="card" tabindex="0" role="button" aria-label="Flip card">
+      <div class="inner"><div class="face front" id="faceF"></div><div class="face back" id="faceB"></div></div>
+    </div>
+    <div class="cardtools">
+      <button class="chip" id="b-speak">🔊 Listen</button>
+      <button class="chip" id="b-flag">⚐ Flag</button>
+    </div>
+    <div class="actions">
+      <button class="btn miss" id="b-miss">✗ Need practice</button>
+      <button class="btn got" id="b-got">✓ Got it</button>
+    </div>
+    <div class="navrow">
+      <button class="ghost" id="b-back">← Back</button>
+      <button class="ghost" id="b-next">Next →</button>
+    </div>
+  </div>
+
+  <div class="panel center" id="done" hidden>
+    <h2>Round complete</h2>
+    <p id="donetext"></p>
+    <div class="stack">
+      <button class="btn main" id="b-doneflag"></button>
+      <button class="btn plain" id="b-again">Start a new round</button>
+    </div>
+  </div>
+
+  <div class="panel center" id="empty" hidden>
+    <h2>Nothing to practice</h2>
+    <p id="emptytext"></p>
+    <div class="stack"><button class="btn main" id="b-all">Practice all words</button></div>
+  </div>
+
+  <div class="panel progress">
+    <div id="stats"></div>
+    <div class="row">
+      <button class="btn plain" id="b-save">Save progress</button>
+      <button class="btn plain" id="b-load">Load progress…</button>
+    </div>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <button class="link" id="b-reset">Reset progress</button>
+    <p class="keys">Keys: Space flip · ← or 1 need practice · → or 2 got it · F flag · S listen</p>
+  </div>
+</section>
+
+<section id="tab-list" hidden>
+  <div class="panel listtools">
+    <input type="search" id="q" placeholder="Search English or עברית" autocomplete="off">
+    <select id="l-list" aria-label="List"></select>
+    <label><input type="checkbox" id="l-flag"> Flagged only</label>
+  </div>
+  <div id="listsum"></div>
+  <ul id="wordlist"></ul>
+</section>
+</main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const WORDS=[["an addition","n","הוספה",0,1],["things","","חפצים/ציוד",0,2],["as","conj","בזמן ש....",0,3],["average","adj","ממוצע",0,4],["before","prep","לפני",0,5],["after/first/last","","אחרי/ראשון/אחרון",0,6],["to cope","v","להתמודד (עם)",0,7],["a critic","n","להעביר ביקורת",0,8],["current","adj","עכשווי",0,9],["a decrease","v, n","הפחתה",0,10],["to demonstrate","v","להדגים",0,11],["a destruction","n","הרס",0,12],["a disaster","n","אסון",0,13],["to dislike","n, v","לא לסמפט",0,14],["to do","v","לבצע",0,15],["essentially","adv","ביסודו/ באופן עיקרי",0,16],["even if","","אפילו אם",0,17],["an event","n","אירוע",0,18],["a design","n","עיצוב",0,19],["a development","n","התפתחות",0,20],["except that","","פרט ל....",0,21],["to exist","v","להמצא/ לחיות",0,22],["extraordinary","adj","יוצא מהכלל",0,23],["a figure","n","מספר/סכום",0,24],["a finding/findings","n","ממצא/ממצאים",0,25],["to focus on/upon","","להתמקד",0,26],["a focus","n","מוקד התעניינות/מרכז",0,27],["fresh","adj","טרי",0,28],["to frighten","v","מפוחד",0,29],["from","prep","מ....",0,30],["to decrease","","להפחית",0,0],["a dislike","","חוסר חיבה",0,0],["once","conj","פעם אחת",1,1],["out of date","","מישן/ עבר זמנו",1,2],["to participate","v","להשתתף",1,3],["particular","adj","במיוחד",1,4],["past","adj","עבר",1,5],["personally","adv","באופן אישי",1,6],["a planning","n","תכנון",1,7],["to plant","v","לשתול",1,8],["popular","adj","פופולרי/אהוד",1,9],["to prevent","v","למנוע",1,10],["private","adj","פרטי",1,11],["probable","adj","סביר/קרוב לוודאי",1,12],["to produce","v","להפיק",1,13],["a professor","n","פרופסור",1,14],["proposed","adj","מוצע",1,15],["a protest","n, v","הפגנה",1,16],["provided (that)","","בתנאי ש....",1,17],["a question","n","שאלה",1,18],["a questionnaire","n","שאלון",1,19],["to recommend","v","להמליץ",1,20],["to regard","v, n","להתייחס ל..",1,21],["regular","adj","קבוע/סדיר",1,22],["to review","v, n","לחזור על...",1,23],["a risk","n, v","סכנה",1,24],["a sample","n","דוגמא",1,25],["set up sth","","להתקין/להרכיב משהו",1,26],["a specialist","n","מומחה",1,27],["specific","adj","ספציפי/מדויק",1,28],["still","adv","עדיין",1,29],["a study","v, n","מחקר",1,30],["to protest","","למחות, להפגין",1,0],["a regard","","התחשבות ב...",1,0],["a review","","חזרה על…",1,0],["to risk","","לסכן",1,0],["to study","","לחקור",1,0],["a guidance","n","הדרכה/הכוונה",2,1],["hopefully","adv","בתקווה",2,2],["an illness","n","מחלה",2,3],["to illustrate","v","להדגים",2,4],["in terms of sth","","במונחים של משהו",2,5],["in connection","","בקשר ל...",2,6],["with sth","","עם משהו",2,7],["in the meantime","","בינתיים",2,8],["initial","adj","התחלתי",2,9],["an instruction","n","הוראות",2,10],["to interest","n, v","להתעניין",2,11],["to introduce","v","להציג",2,12],["to investigate","v","לחקור",2,13],["keep on doing sth","","להמשיך לעסוק במשהו",2,14],["a landscape","n","נוף",2,15],["likely","adj, adv","סביר/עלול ל...",2,16],["look at sth","","להסתכל על משהו",2,17],["a material","n","חומר",2,18],["a means","n","אמצעי/דרך",2,19],["to mean","v","להתכוון ל..",2,20],["a measure","n","צעד/צעדים שנעשים לביצוע פעולה",2,21],["to miss","v","לפספס/להחמיץ",2,22],["more or less","","פחות או יותר",2,23],["naturally","adv","באופן טבעי",2,24],["a nature","n","דפוס אופי",2,25],["necessarily","adv","בהכרח",2,26],["not at all","","על לא דבר/בכלל לא",2,27],["not only","","לא רק",2,28],["official","adj","רשמי",2,29],["on the other hand","","מצד אחר/שני",2,30],["an interest","","עניין",2,0],["supposed","adj","אמור",3,1],["take advantage of","","לנצל",3,2],["thanks to sb/sth","","תודה למישהו.משהו",3,3],["throw sth","","לזרוק משהו",3,4],["away/out","","בחוץ",3,5],["trash","n","אשפה",3,6],["unfortunately","adv","למרבה הצער",3,7],["united","adj","מאוחד",3,8],["a universe","n","יקום/עולם",3,9],["unlikely","adj","לא סביר",3,10],["urban","adj","עירוני",3,11],["visible","adj","נראה לעין",3,12],["whom","pron","מי/את מי",3,13],["worthwhile","adj","כדאי/משתלם",3,14],["psychology","n","פסיכולוגיה",3,15]];
+const LISTS=['First exam','First quiz','Second exam','Second quiz'];
+const APP='band3-a2-flashcards', KEY=APP+'-v1';
+const VALID={list:['all','0','1','2','3'],dir:['en','he','mix'],pool:['all','new','flag'],order:['shuffle','doc']};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const brk=s=>esc(s).replace(/\//g,'/​');
+const wid=i=>WORDS[i][3]+'|'+WORDS[i][0];
+
+let settings={list:'all',dir:'en',pool:'all',order:'shuffle'};
+let prog={};            // word id -> {s: times answered, f: flagged, k: "got it" streak while flagged}
+let queue=[], dirs=[], qi=0, flipped=false, round={got:0,miss:0}, lastShown=null;
+
+const P=i=>({...(prog[wid(i)]||{})});
+function setP(i,p){const k=wid(i); if(p.s||p.f) prog[k]={s:p.s||0,f:p.f?1:0,k:p.k||0}; else delete prog[k];}
+const firstDir=()=>settings.dir==='mix'?(Math.random()<.5?'en':'he'):settings.dir;
+const inList=i=>settings.list==='all'||String(WORDS[i][3])===settings.list;
+const listName=()=>settings.list==='all'?'All lists':LISTS[+settings.list];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function pool(){
+  const out=[];
+  for(let i=0;i<WORDS.length;i++){
+    if(!inList(i)) continue;
+    const p=P(i);
+    if(settings.pool==='new'&&p.s) continue;
+    if(settings.pool==='flag'&&!p.f) continue;
+    out.push(i);
+  }
+  return out;
+}
+function buildQueue(){
+  queue=pool(); if(settings.order==='shuffle') shuffle(queue);
+  dirs=queue.map(firstDir); qi=0; flipped=false; round={got:0,miss:0}; lastShown=null;
+  render(); store();
+}
+
+/* ---------- saving ---------- */
+function snapshot(){return {app:APP,version:1,saved:new Date().toISOString(),settings,prog,queue,dirs,qi,round};}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(snapshot()));}catch(e){}}
+function apply(d){
+  if(!d||typeof d!=='object') return false;
+  if(d.settings&&typeof d.settings==='object') for(const k in VALID){const v=String(d.settings[k]); if(VALID[k].includes(v)) settings[k]=v;}
+  if(d.prog&&typeof d.prog==='object'){
+    prog={};
+    for(const k in d.prog){const p=d.prog[k]; if(p&&typeof p==='object'&&(p.s||p.f)) prog[k]={s:+p.s||0,f:p.f?1:0,k:+p.k||0};}
+  }
+  const okQ=Array.isArray(d.queue)&&d.queue.length>0&&d.queue.every(i=>Number.isInteger(i)&&i>=0&&i<WORDS.length);
+  if(okQ){
+    queue=d.queue.slice();
+    dirs=(Array.isArray(d.dirs)&&d.dirs.length===queue.length&&d.dirs.every(x=>x==='en'||x==='he'))?d.dirs.slice():queue.map(firstDir);
+    qi=Math.min(Math.max(0,parseInt(d.qi,10)||0),queue.length);
+    round={got:+(d.round&&d.round.got)||0,miss:+(d.round&&d.round.miss)||0};
+    flipped=false; lastShown=null;
+  }
+  return okQ;
+}
+const stamp=()=>new Date().toISOString().slice(0,10);
+
+/* ---------- rendering ---------- */
+function face(el,i,lang,isBack){
+  const w=WORDS[i], p=P(i);
+  el.className='face '+(isBack?'back ':'front ')+lang;
+  const tag=`${LISTS[w[3]]} · ${w[4]?'#'+w[4]:'extra form'}`;
+  const main=lang==='en'
+    ?`<div class="word" lang="en">${brk(w[0])}</div>${w[1]?`<div class="pos">${esc(w[1])}</div>`:''}`
+    :`<div class="word" lang="he" dir="rtl">${brk(w[2])}</div>`;
+  const other=!isBack?'':(lang==='en'
+    ?`<div class="prompt" lang="he" dir="rtl">${brk(w[2])}</div>`
+    :`<div class="prompt">${brk(w[0])}${w[1]?` <i>(${esc(w[1])})</i>`:''}</div>`);
+  el.innerHTML=`<div class="facehead"><span>${esc(tag)}</span>${p.f?'<span class="flagmark">⚑ need practice</span>':''}</div>`+
+    main+other+`<div class="hint">${isBack?'tap to flip back':'tap to see the answer'}</div>`;
+}
+function render(){
+  const total=queue.length, empty=!total, done=!empty&&qi>=total;
+  $('practice').hidden=empty||done; $('done').hidden=!done; $('empty').hidden=!empty;
+  if(empty){
+    $('emptytext').textContent=settings.pool==='flag'?`No words in ${listName()} are flagged for practice.`
+      :settings.pool==='new'?`You've already seen every word in ${listName()}.`:'This list has no words.';
+    $('b-all').hidden=settings.pool==='all';
+  }else if(done){
+    const fl=flaggedCount();
+    $('donetext').innerHTML=`You went through ${total} card${total===1?'':'s'}: <b style="color:var(--got)">✓ ${round.got}</b> got it, <b style="color:var(--miss)">✗ ${round.miss}</b> need practice.`;
+    $('b-doneflag').hidden=!fl;
+    $('b-doneflag').textContent=`Practice the ${fl} flagged word${fl===1?'':'s'}`;
+  }else{
+    const i=queue[qi], d=dirs[qi], c=$('card'), key=qi+':'+i, fresh=key!==lastShown;
+    face($('faceF'),i,d,false); face($('faceB'),i,d==='en'?'he':'en',true);
+    if(fresh) c.classList.add('noanim');
+    c.classList.toggle('flipped',flipped);
+    if(fresh){void c.offsetWidth; c.classList.remove('noanim'); lastShown=key;}
+    const p=P(i);
+    $('b-flag').classList.toggle('on',!!p.f); $('b-flag').textContent=p.f?'⚑ Flagged':'⚐ Flag';
+    $('b-flag').setAttribute('aria-pressed',!!p.f);
+    $('b-back').disabled=qi===0;
+  }
+  $('counter').textContent=empty?'No cards':done?`Finished all ${total} cards`:`Card ${qi+1} of ${total}`;
+  $('barfill').style.width=(total?Math.min(qi,total)/total*100:0)+'%';
+  $('score').innerHTML=`<b class="g">✓ ${round.got}</b> &nbsp; <b class="m">✗ ${round.miss}</b>`;
+  renderStats(); renderSum();
+}
+function flaggedCount(){let n=0; for(let i=0;i<WORDS.length;i++) if(inList(i)&&P(i).f) n++; return n;}
+function renderStats(){
+  let n=0,seen=0,fl=0;
+  for(let i=0;i<WORDS.length;i++){if(!inList(i)) continue; n++; const p=P(i); if(p.s) seen++; if(p.f) fl++;}
+  $('stats').innerHTML=`<b>${esc(listName())}</b>: seen ${seen} of ${n} · <span class="flagc">${fl} flagged for practice</span>`;
+}
+function renderSum(){
+  $('setsum').textContent=[listName(),{en:'English first',he:'Hebrew first',mix:'Mixed'}[settings.dir],
+    {all:'',new:'Not seen yet',flag:'Need practice'}[settings.pool],settings.order==='doc'?'List order':'Shuffled']
+    .filter(Boolean).join(' · ');
+}
+function syncControls(){for(const k of ['list','dir','pool','order']) $('f-'+k).value=settings[k];}
+
+/* ---------- actions ---------- */
+function flip(){if(qi>=queue.length) return; flipped=!flipped; $('card').classList.toggle('flipped',flipped); store();}
+function answer(ok){
+  if(qi>=queue.length) return;
+  const i=queue[qi], p=P(i); p.s=(p.s||0)+1;
+  if(ok){round.got++; if(p.f){p.k=(p.k||0)+1; if(p.k>=2){p.f=0;p.k=0;}}}
+  else{
+    round.miss++; p.f=1; p.k=0;
+    const at=Math.min(queue.length,qi+4);          // bring the word back a few cards later
+    queue.splice(at,0,i); dirs.splice(at,0,dirs[qi]);
+  }
+  setP(i,p); qi++; flipped=false; render(); store();
+}
+function step(n){const t=qi+n; if(t<0||t>queue.length) return; qi=t; flipped=false; render(); store();}
+function toggleFlag(i){const p=P(i); p.f=p.f?0:1; p.k=0; setP(i,p); store();}
+let voice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices(); voice=v.find(x=>/^en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null;}catch(e){}}
+function say(text){
+  const t=text.replace(/\bsth\b/g,'something').replace(/\bsb\b/g,'somebody').replace(/\s*\/\s*/g,', ').replace(/[()]/g,'');
+  try{speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang='en-US'; u.rate=.9; if(voice) u.voice=voice; speechSynthesis.speak(u);}
+  catch(e){toast('Listening is not available in this browser');}
+}
+let tt; function toast(m){const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),2400);}
+
+/* ---------- word list ---------- */
+function renderList(){
+  const q=$('q').value.trim().toLowerCase(), L=$('l-list').value, onlyF=$('l-flag').checked;
+  const rows=[]; let cur=-1, shown=0;
+  for(let i=0;i<WORDS.length;i++){
+    const w=WORDS[i]; if(L!=='all'&&String(w[3])!==L) continue;
+    const p=P(i);
+    if(onlyF&&!p.f) continue;
+    if(q&&!w[0].toLowerCase().includes(q)&&!w[2].includes(q)) continue;
+    if(w[3]!==cur){cur=w[3]; rows.push(`<li class="wl-h">${LISTS[cur]}</li>`);}
+    shown++;
+    rows.push(`<li class="wl${p.f?' f':''}"><span class="n">${w[4]||'+'}</span>`+
+      `<span class="en" data-say="${i}" title="Tap to listen">${brk(w[0])}${w[1]?` <small>${esc(w[1])}</small>`:''}</span>`+
+      `<span class="he" lang="he" dir="rtl">${brk(w[2])}</span>`+
+      `<button class="fl" data-i="${i}" aria-pressed="${!!p.f}" aria-label="Flag ${esc(w[0])}">${p.f?'⚑':'⚐'}</button></li>`);
+  }
+  $('wordlist').innerHTML=rows.join('')||'<li class="none">No words match.</li>';
+  $('wordlist').querySelectorAll('.wl').forEach(li=>{const nx=li.nextElementSibling; if(!nx||!nx.classList.contains('wl')) li.classList.add('last');});
+  let fl=0; for(let i=0;i<WORDS.length;i++) if(P(i).f) fl++;
+  $('listsum').textContent=`${shown} word${shown===1?'':'s'} · ${fl} flagged overall · tap ⚐ to flag, tap an English word to hear it`;
+}
+
+/* ---------- wiring ---------- */
+function buildOptions(){
+  const counts=[0,0,0,0]; WORDS.forEach(w=>counts[w[3]]++);
+  const opts=`<option value="all">All lists (${WORDS.length})</option>`+LISTS.map((n,i)=>`<option value="${i}">${n} (${counts[i]})</option>`).join('');
+  $('f-list').innerHTML=opts; $('l-list').innerHTML=opts; $('total').textContent=WORDS.length;
+}
+$('card').addEventListener('click',flip);
+$('b-miss').onclick=()=>answer(false);
+$('b-got').onclick=()=>answer(true);
+$('b-back').onclick=()=>step(-1);
+$('b-next').onclick=()=>step(1);
+$('b-flag').onclick=()=>{if(qi<queue.length){toggleFlag(queue[qi]); lastShown=null; render();}};
+$('b-speak').onclick=()=>{if(qi<queue.length) say(WORDS[queue[qi]][0]);};
+$('b-again').onclick=buildQueue;
+$('b-doneflag').onclick=()=>{settings.pool='flag'; syncControls(); buildQueue();};
+$('b-all').onclick=()=>{settings.pool='all'; syncControls(); buildQueue();};
+for(const k of ['list','pool','order']) $('f-'+k).onchange=e=>{settings[k]=e.target.value; buildQueue();};
+$('f-dir').onchange=e=>{settings.dir=e.target.value; dirs=queue.map(firstDir); flipped=false; lastShown=null; render(); store();};
+
+$('b-save').onclick=()=>{
+  const json=JSON.stringify(snapshot(),null,1);
+  try{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+    a.download=`band3-a2-progress-${stamp()}.json`;
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1500);
+    toast('Progress file downloaded');
+  }catch(e){toast('Could not download the file');}
+};
+$('b-load').onclick=()=>$('file').click();
+$('file').onchange=e=>{
+  const f=e.target.files&&e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    let d; try{d=JSON.parse(r.result);}catch(err){toast("That file isn't a progress file"); return;}
+    if(!d||d.app!==APP){toast("That file isn't a Band III A2 progress file"); return;}
+    const placed=apply(d); syncControls(); if(!placed) buildQueue(); else {render(); store();}
+    if(!$('tab-list').hidden) renderList();
+    toast('Progress loaded');
+  };
+  r.readAsText(f); e.target.value='';
+};
+let armed=0;
+$('b-reset').onclick=()=>{
+  const b=$('b-reset');
+  if(armed&&Date.now()-armed<4000){prog={}; armed=0; b.classList.remove('armed'); b.textContent='Reset progress'; buildQueue(); toast('Progress reset');}
+  else{armed=Date.now(); b.classList.add('armed'); b.textContent='Tap again to erase all progress';
+    setTimeout(()=>{if(armed&&Date.now()-armed>=4000){armed=0; b.classList.remove('armed'); b.textContent='Reset progress';}},4100);}
+};
+
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  const list=b.dataset.tab==='list';
+  $('tab-practice').hidden=list; $('tab-list').hidden=!list;
+  if(list) renderList(); else {lastShown=null; render();}
+});
+$('q').oninput=renderList; $('l-list').onchange=renderList; $('l-flag').onchange=renderList;
+$('wordlist').addEventListener('click',e=>{
+  const b=e.target.closest('button.fl'); if(b){toggleFlag(+b.dataset.i); renderList(); return;}
+  const s=e.target.closest('[data-say]'); if(s) say(WORDS[+s.dataset.say][0]);
+});
+document.addEventListener('keydown',e=>{
+  if($('tab-practice').hidden||e.metaKey||e.ctrlKey||e.altKey) return;
+  if(e.target.closest('input,select,textarea,summary')) return;
+  const k=e.key;
+  if(k===' '||k==='Enter'){if(e.target.tagName==='BUTTON') return; e.preventDefault(); flip();}
+  else if(k==='ArrowLeft'||k==='1') answer(false);
+  else if(k==='ArrowRight'||k==='2') answer(true);
+  else if(k==='f'||k==='F') $('b-flag').click();
+  else if(k==='s'||k==='S') $('b-speak').click();
+});
+
+buildOptions();
+if('speechSynthesis' in window){pickVoice(); try{speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}} else $('b-speak').hidden=true;
+let restored=false; try{restored=apply(JSON.parse(localStorage.getItem(KEY)||'null'));}catch(e){}
+syncControls(); if(restored) render(); else buildQueue();
+</script>
+</body>
+</html>
